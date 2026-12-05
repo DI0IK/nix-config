@@ -53,6 +53,11 @@
       url = "github:DI0IK/cut-rs";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    cargo-anywhere = {
+      url = "github:Rudi-Regentonne/cargo-anywhere";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =

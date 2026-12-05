@@ -60,8 +60,5 @@ in
     ".thunderbird"
   ];
 
-  programs.thunderbird = {
-    enable = true;
-    package = sandboxed.config.env;
-  };
+  home.packages = [ sandboxed.config.env ];
 }

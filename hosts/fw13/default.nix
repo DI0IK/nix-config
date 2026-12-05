@@ -12,6 +12,7 @@
     ../../modules/nixos/services/gpg.nix
     ../../modules/nixos/services/smartcards.nix
     ../../modules/nixos/services/snapshots.nix
+    ../../modules/nixos/services/syncthing.nix
     ../../modules/nixos/services/virt.nix
     ../../modules/nixos/services/vpn.nix
     ../../modules/nixos/services/network.nix

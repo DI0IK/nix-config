@@ -33,6 +33,7 @@
       ".local/share/containers"
       ".local/share/keyrings"
       ".local/state/cut-rs"
+      "sync"
     ];
 
     files = [

@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, inputs, ... }:
 let
   google-colab-cli = pkgs.python3Packages.callPackage ./google-colab-cli/package.nix { };
 in
@@ -49,6 +49,9 @@ in
 
     # Cloud / Notebooks
     google-colab-cli
+
+    # Rust / Remote build
+    inputs.cargo-anywhere.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
   home.persistence."/persist".directories = [
