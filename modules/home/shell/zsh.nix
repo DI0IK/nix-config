@@ -25,7 +25,7 @@
       tree = "eza --tree --icons=auto";
       cat = "bat --paging=never";
       lg = "lazygit";
-      rebuild = "nh os switch /persist/nix-config";
+      rebuild = "nh os switch";
     };
   };
 

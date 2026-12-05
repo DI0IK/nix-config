@@ -6,6 +6,18 @@ in
   programs.nix-index.enable = true;
   programs.nix-index-database.comma.enable = true;
 
+  programs.television = {
+    enable = true;
+    enableZshIntegration = true;
+  };
+
+  programs.pay-respects = {
+    enable = true;
+    enableZshIntegration = true;
+  };
+
+  programs.tealdeer.enable = true;
+
   home.packages = with pkgs; [
     # Scripting runtimes
     python3
@@ -16,7 +28,6 @@ in
     bat
     fastfetch
     lazygit
-    nh
     dua
 
     # Data & text processing

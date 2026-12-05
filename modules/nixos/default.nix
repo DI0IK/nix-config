@@ -1,12 +1,23 @@
 { pkgs, ... }: {
   environment.systemPackages = with pkgs; [
     git
+    nix-output-monitor
+    nvd
   ];
 
-  nix.gc = {
-    automatic = true;
-    dates = "weekly";
-    options = "--delete-older-than 7d";
+  programs.nh = {
+    enable = true;
+    clean = {
+      enable = true;
+      dates = "weekly";
+      extraArgs = "--keep-since 7d --keep 5";
+    };
+    flake = "/persist/nix-config";
+  };
+
+  zramSwap = {
+    enable = true;
+    algorithm = "zstd";
   };
 
   console = {
@@ -14,10 +25,17 @@
     keyMap = "de";
   };
 
-  nix.settings.experimental-features = [
-    "nix-command"
-    "flakes"
-  ];
+  nix.settings = {
+    experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
+    auto-optimise-store = true;
+    trusted-users = [
+      "root"
+      "@wheel"
+    ];
+  };
 
   nixpkgs.config.allowUnfree = true;
 
