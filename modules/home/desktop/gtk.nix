@@ -30,4 +30,8 @@
   dconf.settings."org/gnome/desktop/interface" = {
     color-scheme = "prefer-dark";
   };
+
+  home.persistence."/persist".files = [
+    ".config/gtk-3.0/bookmarks"
+  ];
 }

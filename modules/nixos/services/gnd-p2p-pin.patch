@@ -1,0 +1,310 @@
+diff --git a/src/app/nd-window.c b/src/app/nd-window.c
+index 601f3f6..9410597 100644
+--- a/src/app/nd-window.c
++++ b/src/app/nd-window.c
+@@ -24,10 +24,12 @@
+ #include "nd-codec-install.h"
+ #include "nd-dummy-provider.h"
+ #include "nd-meta-provider.h"
++#include "nd-meta-sink.h"
+ #include "nd-nm-device-registry.h"
+ #include "nd-pulseaudio.h"
+ #include "nd-sink-list-model.h"
+ #include "nd-sink-row.h"
++#include "nd-wfd-p2p-sink.h"
+ #include "nd-window.h"
+ 
+ #ifdef HAVE_AVAHI
+@@ -381,34 +383,8 @@ nd_screencast_init_cb (GObject      *source_object,
+ }
+ 
+ static void
+-find_sink_list_row_activated_cb (NdWindow *self, NdSinkRow *row, GtkListBox *sink_list)
++start_stream_for_sink (NdWindow *self, NdSink *sink)
+ {
+-  NdSink *sink;
+-
+-  if (!self->use_x11 && !self->portal)
+-    {
+-      g_warning ("Cannot start streaming right now as we don't have a portal!");
+-      return;
+-    }
+-
+-  if (!self->use_x11 && self->portal && !self->session)
+-    {
+-      xdp_portal_create_screencast_session (self->portal,
+-                                            XDP_OUTPUT_MONITOR | XDP_OUTPUT_WINDOW | XDP_OUTPUT_VIRTUAL,
+-                                            XDP_SCREENCAST_FLAG_NONE,
+-                                            XDP_CURSOR_MODE_EMBEDDED,
+-                                            XDP_PERSIST_MODE_NONE,
+-                                            NULL,
+-                                            self->cancellable,
+-                                            nd_screencast_init_cb,
+-                                            self);
+-      g_debug ("NdWindow: Re-creating portal session!");
+-      return;
+-    }
+-
+-  g_assert (ND_IS_SINK_ROW (row));
+-
+-  sink = nd_sink_row_get_sink (row);
+   self->stream_sink = nd_sink_start_stream (sink);
+ 
+   if (!self->stream_sink)
+@@ -467,6 +443,129 @@ find_sink_list_row_activated_cb (NdWindow *self, NdSinkRow *row, GtkListBox *sin
+   g_list_store_append (self->connect_sink_list_model, self->stream_sink);
+ }
+ 
++typedef struct {
++  NdWindow     *window;
++  NdSink       *sink;
++  NdWFDP2PSink *p2p_sink;
++  GtkWidget    *entry;
++} PinDialogData;
++
++static void
++pin_dialog_data_free (PinDialogData *data)
++{
++  g_clear_object (&data->sink);
++  g_clear_object (&data->p2p_sink);
++  g_free (data);
++}
++
++static void
++on_request_pin_clicked (GtkButton *button, gpointer user_data)
++{
++  PinDialogData *data = user_data;
++
++  nd_wfd_p2p_sink_request_pin (data->p2p_sink);
++}
++
++static void
++on_pin_dialog_response (AdwAlertDialog *dialog,
++                        const char     *response,
++                        gpointer        user_data)
++{
++  PinDialogData *data = user_data;
++
++  if (g_strcmp0 (response, "connect") == 0)
++    {
++      const char *pin = gtk_editable_get_text (GTK_EDITABLE (data->entry));
++      nd_wfd_p2p_sink_set_pin (data->p2p_sink, pin);
++      start_stream_for_sink (data->window, data->sink);
++    }
++
++  pin_dialog_data_free (data);
++}
++
++static void
++find_sink_list_row_activated_cb (NdWindow *self, NdSinkRow *row, GtkListBox *sink_list)
++{
++  NdSink *sink;
++  NdSink *inner_sink;
++
++  if (!self->use_x11 && !self->portal)
++    {
++      g_warning ("Cannot start streaming right now as we don't have a portal!");
++      return;
++    }
++
++  if (!self->use_x11 && self->portal && !self->session)
++    {
++      xdp_portal_create_screencast_session (self->portal,
++                                            XDP_OUTPUT_MONITOR | XDP_OUTPUT_WINDOW | XDP_OUTPUT_VIRTUAL,
++                                            XDP_SCREENCAST_FLAG_NONE,
++                                            XDP_CURSOR_MODE_EMBEDDED,
++                                            XDP_PERSIST_MODE_NONE,
++                                            NULL,
++                                            self->cancellable,
++                                            nd_screencast_init_cb,
++                                            self);
++      g_debug ("NdWindow: Re-creating portal session!");
++      return;
++    }
++
++  g_assert (ND_IS_SINK_ROW (row));
++
++  sink = nd_sink_row_get_sink (row);
++  inner_sink = ND_IS_META_SINK (sink) ? nd_meta_sink_get_sink (ND_META_SINK (sink)) : sink;
++
++  if (ND_IS_WFD_P2P_SINK (inner_sink))
++    {
++      AdwDialog *dialog;
++      GtkWidget *box;
++      GtkWidget *entry;
++      GtkWidget *req_btn;
++      PinDialogData *data;
++      g_autofree char *name = NULL;
++
++      g_object_get (sink, "display-name", &name, NULL);
++
++      dialog = adw_alert_dialog_new (name ? name : "Wi-Fi Display PIN",
++                                     "Enter the PIN shown on the display (or leave blank for Push-Button):");
++      adw_alert_dialog_add_responses (ADW_ALERT_DIALOG (dialog),
++                                      "cancel", "_Cancel",
++                                      "connect", "_Connect",
++                                      NULL);
++      adw_alert_dialog_set_default_response (ADW_ALERT_DIALOG (dialog), "connect");
++      adw_alert_dialog_set_close_response (ADW_ALERT_DIALOG (dialog), "cancel");
++      adw_alert_dialog_set_response_appearance (ADW_ALERT_DIALOG (dialog),
++                                                "connect",
++                                                ADW_RESPONSE_SUGGESTED);
++
++      box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 8);
++      entry = gtk_entry_new ();
++      gtk_entry_set_placeholder_text (GTK_ENTRY (entry), "PIN (e.g. 12345678)");
++      gtk_entry_set_activates_default (GTK_ENTRY (entry), TRUE);
++      gtk_box_append (GTK_BOX (box), entry);
++
++      req_btn = gtk_button_new_with_label ("Request PIN on Display");
++      gtk_box_append (GTK_BOX (box), req_btn);
++
++      adw_alert_dialog_set_extra_child (ADW_ALERT_DIALOG (dialog), box);
++
++      data = g_new0 (PinDialogData, 1);
++      data->window = self;
++      data->sink = g_object_ref (sink);
++      data->p2p_sink = g_object_ref (ND_WFD_P2P_SINK (inner_sink));
++      data->entry = entry;
++
++      g_signal_connect (req_btn, "clicked", G_CALLBACK (on_request_pin_clicked), data);
++      g_signal_connect (dialog, "response", G_CALLBACK (on_pin_dialog_response), data);
++
++      nd_wfd_p2p_sink_request_pin (data->p2p_sink);
++      adw_dialog_present (dialog, GTK_WIDGET (self));
++      return;
++    }
++
++  start_stream_for_sink (self, sink);
++}
++
+ static void
+ gnome_nd_window_constructed (GObject *obj)
+ {
+diff --git a/src/nd-wfd-p2p-sink.c b/src/nd-wfd-p2p-sink.c
+index 0f74a39..445d480 100644
+--- a/src/nd-wfd-p2p-sink.c
++++ b/src/nd-wfd-p2p-sink.c
+@@ -38,6 +38,7 @@ struct _NdWFDP2PSink
+   NMActiveConnection *nm_ac;
+ 
+   gchar              *uuid;
++  gchar              *pin;
+ 
+   GtkStringList      *missing_video_codec;
+   GtkStringList      *missing_audio_codec;
+@@ -252,6 +253,7 @@ nd_wfd_p2p_sink_finalize (GObject *object)
+   g_clear_object (&sink->missing_video_codec);
+   g_clear_object (&sink->missing_audio_codec);
+   g_clear_pointer (&sink->missing_firewall_zone, g_free);
++  g_clear_pointer (&sink->pin, g_free);
+ 
+   G_OBJECT_CLASS (nd_wfd_p2p_sink_parent_class)->finalize (object);
+ }
+@@ -550,6 +552,11 @@ firewall_ready (GObject      *source_object,
+ 
+   general_setting = nm_setting_connection_new ();
+   nm_setting_connection_add_permission ((NMSettingConnection *) general_setting, "user", g_get_user_name (), NULL);
++  if (self->pin && *self->pin)
++    {
++      g_autofree gchar *con_id = g_strdup_printf ("wfd-pin:%s", self->pin);
++      g_object_set (general_setting, NM_SETTING_CONNECTION_ID, con_id, NULL);
++    }
+   nm_connection_add_setting (connection, general_setting);
+   g_object_set (general_setting, NM_SETTING_CONNECTION_ZONE, ND_WFD_ZONE, NULL);
+ 
+@@ -722,6 +729,80 @@ nd_wfd_p2p_sink_new (NMClient *client, NMDevice *device, NMWifiP2PPeer * peer)
+  *
+  * Returns: The newly constructed #NdWFDP2PSink
+  */
++void
++nd_wfd_p2p_sink_set_pin (NdWFDP2PSink *self,
++                         const gchar  *pin)
++{
++  g_return_if_fail (ND_IS_WFD_P2P_SINK (self));
++
++  g_clear_pointer (&self->pin, g_free);
++  if (pin && *pin)
++    self->pin = g_strdup (pin);
++}
++
++static void
++p2p_prov_disc_cb (GObject      *source_object,
++                  GAsyncResult *res,
++                  gpointer      user_data)
++{
++  g_autoptr(GError) error = NULL;
++  NMActiveConnection *ac;
++
++  ac = nm_client_add_and_activate_connection2_finish (NM_CLIENT (source_object), res, NULL, &error);
++  g_clear_object (&ac);
++}
++
++void
++nd_wfd_p2p_sink_request_pin (NdWFDP2PSink *self)
++{
++  GVariantBuilder *builder;
++  GVariant *options;
++  NMConnection *connection;
++  NMSetting *general_setting;
++  NMSetting *p2p_setting;
++  NMSetting *ipv4_setting;
++  NMSetting *ipv6_setting;
++  g_autoptr(GBytes) wfd_ies = NULL;
++
++  g_return_if_fail (ND_IS_WFD_P2P_SINK (self));
++
++  builder = g_variant_builder_new (G_VARIANT_TYPE_VARDICT);
++  g_variant_builder_add (builder, "{sv}", "bind-activation", g_variant_new_string ("dbus-client"));
++  g_variant_builder_add (builder, "{sv}", "persist", g_variant_new_string ("volatile"));
++  options = g_variant_builder_end (builder);
++
++  wfd_ies = g_bytes_new_static ("\x00\x00\x06\x00\x90\x1c\x44\x00\xc8", 9);
++
++  connection = nm_simple_connection_new ();
++
++  general_setting = nm_setting_connection_new ();
++  nm_setting_connection_add_permission ((NMSettingConnection *) general_setting, "user", g_get_user_name (), NULL);
++  g_object_set (general_setting, NM_SETTING_CONNECTION_ID, "wfd-prov:keypad", NULL);
++  nm_connection_add_setting (connection, general_setting);
++
++  p2p_setting = nm_setting_wifi_p2p_new ();
++  g_object_set (p2p_setting, NM_SETTING_WIFI_P2P_WFD_IES, wfd_ies, NULL);
++  nm_connection_add_setting (connection, p2p_setting);
++
++  ipv4_setting = nm_setting_ip4_config_new ();
++  g_object_set (ipv4_setting, NM_SETTING_IP_CONFIG_METHOD, NM_SETTING_IP4_CONFIG_METHOD_AUTO, NULL);
++  nm_connection_add_setting (connection, ipv4_setting);
++
++  ipv6_setting = nm_setting_ip6_config_new ();
++  g_object_set (ipv6_setting, NM_SETTING_IP_CONFIG_METHOD, NM_SETTING_IP6_CONFIG_METHOD_AUTO, NULL);
++  nm_connection_add_setting (connection, ipv6_setting);
++
++  nm_client_add_and_activate_connection2 (self->nm_client,
++                                          connection,
++                                          self->nm_device,
++                                          nm_object_get_path (NM_OBJECT (self->nm_peer)),
++                                          options,
++                                          self->cancellable,
++                                          p2p_prov_disc_cb,
++                                          NULL);
++  g_object_unref (connection);
++}
++
+ NdWFDP2PSink *
+ nd_wfd_p2p_sink_from_uri (gchar *uri)
+ {
+diff --git a/src/nd-wfd-p2p-sink.h b/src/nd-wfd-p2p-sink.h
+index 7739120..812238e 100644
+--- a/src/nd-wfd-p2p-sink.h
++++ b/src/nd-wfd-p2p-sink.h
+@@ -33,6 +33,9 @@ NdWFDP2PSink  *nd_wfd_p2p_sink_new (NMClient * client,
+ NMClient      *nd_wfd_p2p_sink_get_client (NdWFDP2PSink * sink);
+ NMDevice      *nd_wfd_p2p_sink_get_device (NdWFDP2PSink * sink);
+ NMWifiP2PPeer *nd_wfd_p2p_sink_get_peer (NdWFDP2PSink * sink);
++void           nd_wfd_p2p_sink_set_pin (NdWFDP2PSink *sink,
++                                        const gchar  *pin);
++void           nd_wfd_p2p_sink_request_pin (NdWFDP2PSink *sink);
+ NdWFDP2PSink  *nd_wfd_p2p_sink_from_uri (gchar *uri);
+ 
+ G_END_DECLS

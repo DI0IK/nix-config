@@ -1,9 +1,18 @@
 { ... }:
 
 {
+  networking.hosts = {
+    "192.168.178.21" = [
+      "wolkestahl"
+      "wolkestahl.fritz.box"
+    ];
+    "192.168.179.101" = [ "truenas" ];
+  };
+
   networking.networkmanager = {
     enable = true;
-    wifi.backend = "iwd";
+    # wpa_supplicant populates WfdIEs for Miracast / gnome-network-displays (iwd does not)
+    wifi.backend = "wpa_supplicant";
 
     ensureProfiles.profiles = {
       "home-ethernet" = {

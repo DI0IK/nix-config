@@ -149,6 +149,7 @@
       hl.bind(mainMod .. " + RETURN", hl.dsp.exec_cmd("uwsm app -- kitty"))
       hl.bind(mainMod .. " + minus",  hl.dsp.exec_cmd("dropdown-terminal"))
       hl.bind(mainMod .. " + D",      hl.dsp.exec_cmd("uwsm app -- fuzzel"))
+      hl.bind(mainMod .. " + E",      hl.dsp.exec_cmd("uwsm app -- nautilus"))
       hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.window.close())
       hl.bind(mainMod .. " + SPACE",  hl.dsp.window.float({ action = "toggle" }))
       hl.bind(mainMod .. " + F",      hl.dsp.window.fullscreen())

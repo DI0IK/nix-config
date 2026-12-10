@@ -45,6 +45,11 @@
     "cifs"
   ];
 
+  boot.kernelModules = [
+    "nfsv4"
+    "nfsv3"
+  ];
+
   environment.systemPackages = with pkgs; [
     cifs-utils
   ];

@@ -148,6 +148,9 @@
     "rndis_host"
     "cdc_ether"
     "ipheth"
+
+    # Webcam (USB Video Class)
+    "uvcvideo"
   ];
   boot.extraModulePackages = [ ];
 
