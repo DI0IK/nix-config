@@ -102,11 +102,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796917661,
-        "narHash": "sha256-ayMg1hPQmtsaDZWQXyCcS4E8KxH1ZHE3meDKPUWYRdY=",
+        "lastModified": 1797201841,
+        "narHash": "sha256-NLQQTe/vZIrIl9gHJTZfSBGndRD2oXzMiLiDlWlktvY=",
         "owner": "malbiruk",
         "repo": "driftwm",
-        "rev": "8ca15cc11c03e0150fc108b8acf5b8f05987a2f1",
+        "rev": "18322e22324712f76da388b78b85df2779e509b8",
         "type": "github"
       },
       "original": {
@@ -288,11 +288,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797109426,
-        "narHash": "sha256-HE2D4lYF1Mwttbm++lgNJ5cq3mIwyckWUwuxDuQGMSc=",
+        "lastModified": 1797180415,
+        "narHash": "sha256-HDVxUOIuJp5+2aCozBNwx3oNncq8uHs7ciTaDkWx6Qw=",
         "owner": "pfassina",
         "repo": "lazyvim-nix",
-        "rev": "00182399b100f6b63efb7d46dae50c8cbb80deb1",
+        "rev": "9df979dd4b606ae823fb4eab97854b645322a21d",
         "type": "github"
       },
       "original": {
@@ -308,11 +308,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796554698,
-        "narHash": "sha256-HD+gzu9E9NDrh3T5CaZiCwP5JRKhu3PpNLgGcw9EtDk=",
+        "lastModified": 1797180189,
+        "narHash": "sha256-hhm/mu8BU4J3NYffSz8I7B/NChaKE8M5kbU0f/xFMGY=",
         "owner": "nix-community",
         "repo": "nix-index-database",
-        "rev": "8b44a868d76dad6f757029e918541b3803a3539d",
+        "rev": "994c41041a6b4f1e58d01fe07f69a881553678e7",
         "type": "github"
       },
       "original": {
