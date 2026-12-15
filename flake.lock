@@ -102,11 +102,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797252638,
-        "narHash": "sha256-G0IOt4K5aIZKYNm7LZ99pcjS+U+BDWA/fEEVPFDfpjE=",
+        "lastModified": 1797288793,
+        "narHash": "sha256-+zznD4d7cKLH6axHcRD+Kd5ajXiI3zHrMll7TefnJ58=",
         "owner": "malbiruk",
         "repo": "driftwm",
-        "rev": "e1a2d2b4a76fd7e00d5de7d758d1946a9a8b7bf2",
+        "rev": "37ba7a49c25831d47fed581c679febd36c3aa44f",
         "type": "github"
       },
       "original": {
