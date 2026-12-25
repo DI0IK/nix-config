@@ -288,11 +288,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797907327,
-        "narHash": "sha256-Zuy9EU5jS6tOV9EOy+OONcukcX4nXUCFG+XiP3VwkUw=",
+        "lastModified": 1798141901,
+        "narHash": "sha256-Xhjva2kdp1GYk6S7OouBfivSfJ8FCTWCj5sUmjTHBdw=",
         "owner": "pfassina",
         "repo": "lazyvim-nix",
-        "rev": "be28cfaf1045dec899be1c2801dd2a321c0f6817",
+        "rev": "c4cb52f325648f4cdd435743d147d3118fc2c4e6",
         "type": "github"
       },
       "original": {
