@@ -102,11 +102,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798188005,
-        "narHash": "sha256-nL04J/f4NDMfiA4Y1XgT2Ow7laYAMEKdWgJpjq2z9N8=",
+        "lastModified": 1798192636,
+        "narHash": "sha256-fdf72tAZ1hAO3bTgWAhJEWLgnwWchgnys9nSP/h5hYg=",
         "owner": "malbiruk",
         "repo": "driftwm",
-        "rev": "83cf7407bb324818b0d341776f830ca4c5fb6230",
+        "rev": "912ccc9091b3ef19dea12553b24ff9317fac7f03",
         "type": "github"
       },
       "original": {
@@ -328,11 +328,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797933450,
-        "narHash": "sha256-xjuiIqhOLyxfK163UxnnctDbedzKKRkDQzD9FY74Fig=",
+        "lastModified": 1798198005,
+        "narHash": "sha256-t14xMSez8GbHLJc1ZN+X1s1xQcZmaor+Tbjhg5WeeJ0=",
         "owner": "nixos",
         "repo": "nixos-hardware",
-        "rev": "aad6797258890a23f1199530403b552d09c75ac6",
+        "rev": "59f3954e7d118fec6b5e002821e36bbf5d246bab",
         "type": "github"
       },
       "original": {
